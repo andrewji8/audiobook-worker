@@ -1,0 +1,16 @@
+name = "audiobook"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+# 把下面改成你的 Worker 名称
+# workers_dev 部署后地址形如 https://audiobook.<你的账号>.workers.dev
+
+[vars]
+# 你的 TTS Worker 地址。留空则用 worker.js 里的默认值。
+TTS_URL = "https://tts-voice-magic.lichen2021herokuappcom.workers.dev"
+
+# 可选：抓取七猫页面时的代理逃生门（qimao 源站畸形响应头导致部分运行时直连被拒时，
+# 走你自己配的 HTTP 代理或 {url} 占位代理网关）。不需要就删掉或留空。
+# 支持 {url} 占位符（替换为 encodeURIComponent(目标URL)），否则按 base/编码URL 拼接。
+# FETCH_PROXY = "https://your-proxy.example.com/proxy?u={url}"
+FETCH_PROXY = ""
