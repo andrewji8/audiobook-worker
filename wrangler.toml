@@ -6,11 +6,15 @@ compatibility_date = "2026-01-01"
 # workers_dev 部署后地址形如 https://audiobook.<你的账号>.workers.dev
 
 [vars]
-# 你的 TTS Worker 地址。留空则用 worker.js 里的默认值。
-TTS_URL = "https://tts-voice-magic.lichen2021herokuappcom.workers.dev"
+# ---- TTS 服务：本仓库不提供任何现成 TTS，请自建 ------------------------------
+# 参考 https://github.com/wangwangit/tts （Edge TTS，Cloudflare 一键部署，免费）
+# 自建后把你的 TTS 域名填到下面，或用 secret（推荐，地址不进 Git）：
+#   在 wrangler.toml 所在目录执行:  wrangler secret put TTS_URL
+# 两种方式二选一；都留空则 /api/tts 返回 503 并提示如何配置。
+# 留空 = 不指向任何人的 TTS，克隆者必须自建。
+TTS_URL = ""
 
-# 可选：抓取七猫页面时的代理逃生门（qimao 源站畸形响应头导致部分运行时直连被拒时，
-# 走你自己配的 HTTP 代理或 {url} 占位代理网关）。不需要就删掉或留空。
-# 支持 {url} 占位符（替换为 encodeURIComponent(目标URL)），否则按 base/编码URL 拼接。
+# 可选：抓取小说网页失败时的代理逃生门（{url} 占位符会被替换为目标 URL 的编码形式；
+# 否则按 base/编码URL 拼接）。不需要就留空。
 # FETCH_PROXY = "https://your-proxy.example.com/proxy?u={url}"
 FETCH_PROXY = ""

@@ -6,8 +6,10 @@
 
 // ---- 配置 ---------------------------------------------------------------
 // 你的 TTS Worker 地址（OpenAI 风格：POST /v1/audio/speech，返回 mp3 音频流）。
-// 也可在 wrangler.toml 里用环境变量 TTS_URL 覆盖。
-const DEFAULT_TTS_URL = "https://tts-voice-magic.lichen2021herokuappcom.workers.dev";
+// 仓库不提供任何现成 TTS 服务——请参考 https://github.com/wangwangit/tts 自建，
+// 然后在 wrangler.toml [vars] TTS_URL（或 wrangler secret put TTS_URL）里填你自己的地址。
+// 仓库默认值为空：未配置时 /api/tts 会返回明确错误，不会指向任何人的 TTS。
+const DEFAULT_TTS_URL = "";
 const TTS_ENDPOINT = "/v1/audio/speech";
 
 // 可用语音列表（实测你的 TTS 支持的 Edge TTS 音色，与官方页面一致）。
@@ -137,6 +139,12 @@ export default {
 // 请求体: { input, voice, speed?, pitch?, style? }（与 TTS Worker 的 /v1/audio/speech 一致）
 async function callTts(env, opts) {
   const base = (env.TTS_URL || DEFAULT_TTS_URL).replace(/\/+$/, "");
+  if (!base) {
+    throw new TtsError(
+      503,
+      "TTS_URL 未配置：请自建 TTS（参考 https://github.com/wangwangit/tts），然后在 wrangler.toml [vars] 或 wrangler secret put TTS_URL 填入你的 TTS 域名"
+    );
+  }
   const body = { input: opts.text, voice: opts.voice || DEFAULT_VOICE };
   if (opts.speed) body.speed = Number(opts.speed);
   if (opts.pitch !== undefined && opts.pitch !== "") body.pitch = Number(opts.pitch);
@@ -250,6 +258,7 @@ class TtsError extends Error {
 // 临时诊断：看清生产 Worker 实际构造的 TTS URL 与上游返回
 async function handleDiagTts(env, url) {
   const base = (env.TTS_URL || DEFAULT_TTS_URL).replace(/\/+$/, "");
+  if (!base) return json({ error: "TTS_URL 未配置，无法诊断" }, 503);
   const ttsUrl = base + TTS_ENDPOINT;
   const body = { input: "诊断", voice: DEFAULT_VOICE, speed: 1 };
   const out = { ttsUrl, base, endpoint: TTS_ENDPOINT, envTtsUrl: env.TTS_URL || null };
@@ -557,7 +566,7 @@ const PAGE_HTML =
 'function fetchTtsBlob(text,voice,style,speed,pitch){' +
 'var payload={input:text,voice:voice};' +
 'if(speed){payload.speed=Number(speed);}if(style){payload.style=style;}if(pitch){payload.pitch=Number(pitch);}' +
-'var direct=(ttsUrl||"")+"/v1/audio/speech";' +
+'var direct=ttsUrl?ttsUrl+"/v1/audio/speech":"";' +
 'var tries=[];' +
 'if(direct){tries.push(function(){return fetch(direct,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});});}' +
 'tries.push(function(){return fetch("/api/tts",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text:text,voice:voice,style:style,speed:speed,pitch:pitch})});});' +

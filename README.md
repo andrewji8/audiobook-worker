@@ -8,7 +8,8 @@
 - 部署在 **Cloudflare Workers** 上，全程 **免费、零服务器**；
 - 内置 SSRF 防护、WAF 限流自动重试、抓取降级代理等生产级细节（都是踩坑踩出来的，见「避坑指南」）。
 
-**已上线的实例**：`https://audiobook.lichen2021herokuappcom.workers.dev`（可直接打开体验）。
+**作者示例实例**：`https://audiobook.lichen2021herokuappcom.workers.dev`（仅体验页面效果用；
+其 TTS 为作者自建，本仓库代码里**不含任何现成 TTS 地址**，克隆后需按下方指引自建你自己的 TTS。）
 
 ---
 
@@ -62,13 +63,15 @@
 | Cloudflare 账号 | cloudflare.com 注册 | 免费 |
 | 一个 TTS 服务 | 见下方「准备 TTS」；不用自己的也可以先用已上线实例 | 免费 |
 
-### 1. 准备 TTS 服务
+### 1. 自建 TTS 服务（必须，本仓库不提供）
 
-本项目通过 OpenAI 风格的 `POST /v1/audio/speech` 接口调语音合成。
-推荐直接用参考资源里的 **VoiceCraft**（见「参考资源」）：它就是一个 Cloudflare Worker，
-一键部署后你会得到 `https://xxx.你的账号.workers.dev`，支持 20+ 中文音色、无需 API Key。
+本项目通过 OpenAI 风格的 `POST /v1/audio/speech` 接口调语音合成，
+**仓库里不内置任何 TTS 地址**（避免大家白嫖同一个服务）。请参考
+**VoiceCraft**（[wangwangit/tts](https://github.com/wangwangit/tts)）自建你自己的 TTS Worker：
 
-**自检**（把下面命令贴进终端，能下载出一个 mp3 就说明 TTS 好了）：
+- 基于 **Microsoft Edge TTS**，免费、无需 API Key，支持 20+ 中文音色
+- 点仓库里的 **"Deploy to Cloudflare"** 按钮即可一键部署，几分钟后拿到 `https://你的TTS名.你的账号.workers.dev`
+- 部署好自检（能下出 mp3 即成功）：
 
 ```bash
 curl -X POST "https://你的TTS域名.workers.dev/v1/audio/speech" \
@@ -76,6 +79,9 @@ curl -X POST "https://你的TTS域名.workers.dev/v1/audio/speech" \
   -d '{"input":"你好，欢迎收听","voice":"zh-CN-XiaoxiaoNeural","speed":1,"pitch":0,"style":"general"}' \
   --output test.mp3
 ```
+
+> 注：`wangwangit/tts` 仓库已被作者 archived（只读），但线上服务仍可用；若日后下线，
+> 找其它兼容 OpenAI TTS 接口的 Edge TTS 项目替换即可，本项目代码无需改动。
 
 ### 2. 安装 wrangler 并登录
 
@@ -93,7 +99,7 @@ cd audiobook-worker
 
 # 2) 打开 wrangler.toml，把两处改好：
 #    - name = "audiobook"          ← 改成你想要的站点名
-#    - [vars] TTS_URL = "https://你的TTS域名.workers.dev"
+#    - [vars] TTS_URL = "https://你的TTS域名.workers.dev"   ← 你自己建的那个 TTS
 #    - 有代理需求再填 FETCH_PROXY，没有就留空
 
 # 3) 本地先跑起来试试（浏览器开 http://127.0.0.1:8787）
